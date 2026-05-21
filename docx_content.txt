@@ -1,0 +1,396 @@
+BAHRIA UNIVERSITY
+Department of Software Engineering
+
+Cloud Computing
+LAB MANUAL 10  —  Section B
+Open-Ended Lab: Anonymous Feedback Box
+Supabase  •  Vercel  •  React  •  Your Design
+Instructor
+Engr. Salman Zafar
+Class
+BSE-6  —  Section B
+Semester
+6th Semester
+Duration
+2 Hours (Build)  +  Evaluation
+Lab No.
+Lab 10
+Tools
+Supabase, Vercel, React / Next.js, GitHub
+Bahria University, Islamabad
+
+1.  What You Are Building
+You will design and deploy an Anonymous Feedback Box — a full-stack web application where anyone can submit feedback without creating an account. An admin user can sign in to view all submitted feedback, mark individual items as reviewed, and delete them. The admin dashboard updates in real time as new feedback arrives.
+
+This is an open-ended lab. You are given the Supabase infrastructure steps and a set of functional requirements. How you structure your React components, what your UI looks like, what extra features you add — all of that is your decision. No two submissions should look the same.
+
+1.1  The Core Design Challenge
+This app has an unusual access pattern — read this before writing any code
+Most apps let authenticated users write private data and anyone read public data.
+This app is the opposite: anyone (no account needed) can SUBMIT feedback,
+but only an authenticated admin can READ and manage all submissions.
+Your RLS policies must reflect this. Think carefully about which operations
+need auth.uid() checks and which ones should be open to all.
+
+1.2  Architecture
+Layer
+Platform
+Frontend (your React app)
+Vercel — free hosting, auto-deploy from GitHub
+Auth, REST API, Realtime
+Supabase BaaS — admin-only auth, auto-generated API
+Database
+Supabase PostgreSQL — DaaS, managed for you
+
+1.3  Time Plan
+Phase
+What to do
+Time
+1 — Setup
+Supabase project, table, RLS, admin account
+30 min
+2 — Build
+Scaffold React app, write all components
+60 min
+3 — Deploy
+GitHub push, Vercel deploy, env vars, verify
+20 min
+4 — Polish
+Fix bugs, check evaluation checklist
+10 min
+
+
+2.  Functional Requirements
+The following requirements define what your app must do. They do not tell you how to code it. Read all of them before writing a single line.
+
+R1
+Anonymous Submission
+Any visitor — signed in or not — can submit feedback through a form.
+No account, no login, no name required — the submission is completely anonymous.
+The form must collect at minimum: a feedback message and a category.
+After successful submission, the form must give clear visual confirmation to the user.
+
+R2
+Admin Login
+There is one admin user, created manually by you in the Supabase dashboard before the lab.
+The app must provide a way for the admin to sign in — this can be a small, discreet login button or a separate /admin route.
+Regular visitors must not see any admin controls or dashboard content.
+
+R3
+Admin Dashboard
+Once signed in, the admin sees all submitted feedback — every row from the database.
+Each feedback item must display: the message, category, submission time, and reviewed status.
+The admin can filter the view — at minimum by category and by reviewed / pending status.
+
+R4
+Mark as Reviewed
+The admin can mark any feedback item as reviewed.
+The admin can also unmark it (toggle back to pending) if needed.
+This change must persist in the database — it must still show after a page refresh.
+
+R5
+Delete Feedback
+The admin can permanently delete any feedback item.
+Deletion must be enforced at the database level using RLS — not just hidden in the UI.
+Deletion must reflect immediately without a page reload.
+
+R6
+Real-Time Admin Dashboard
+When a visitor submits new feedback, it must appear on the admin dashboard without a manual refresh.
+Use Supabase Realtime to implement this — refer to Lab 9 for how subscriptions work.
+The admin should be able to see submissions arrive live while the dashboard is open.
+
+R7
+Deployed Live URL
+The finished app must be deployed to Vercel and accessible via a public URL.
+The live URL — not localhost — is what will be evaluated.
+
+
+3.  Supabase Setup
+The Supabase setup is structured for you. The React code is not. Complete this section first — it is the foundation your frontend depends on.
+
+3.1  Create Your Project
+Go to https://supabase.com and sign in with GitHub.
+Click New Project. Name it bse6-feedback-box. Region: Singapore. Plan: Free.
+Wait about 60 seconds for provisioning to complete.
+Go to Settings > API. Copy and save your Project URL and anon public key. You will need these when connecting your React app.
+
+3.2  Design Your Schema
+You need one main table. The column names and types below are the minimum required. You may add extra columns if your design calls for them.
+
+Table: feedback
+Purpose: stores every submitted feedback item. There is no user_id column — submissions are anonymous.
+
+Column
+Type
+Requirement
+id
+int8
+Primary Key, auto-increment.
+message
+text
+Not null. The feedback content.
+category
+text
+Not null. You decide what categories to support.
+is_reviewed
+bool
+Default: false. Admin toggles this.
+created_at
+timestamptz
+Default: now()
+
+Why no user_id column?
+This is anonymous feedback — there is no user account linked to each row. The absence of user_id is intentional and changes how your RLS policies must be written. You cannot check auth.uid() = user_id because that column does not exist. Think about what condition should control who can read and who can write.
+
+3.3  Write Your RLS Policies
+Row Level Security must be enabled on the feedback table. You must write the SQL policies yourself in the SQL Editor. The rules you need to implement are described below in plain English — translating these into SQL is part of the exercise.
+
+Open SQL Editor in Supabase and click New Query. Refer to Lab 9 Section B.2 to recall the CREATE POLICY syntax.
+
+RLS Policy Reference (Lab 9 syntax reminder)
+CREATE POLICY "policy name"
+  ON table_name FOR [SELECT | INSERT | UPDATE | DELETE]
+  USING (condition);          -- for SELECT, UPDATE, DELETE
+  -- or --
+  WITH CHECK (condition);     -- for INSERT
+
+Useful functions and values:
+  auth.uid()               → UUID of the signed-in user, or null if not signed in
+  auth.role()              → 'authenticated' if signed in, 'anon' if not
+  true                     → allows all rows through unconditionally
+
+Policies you must implement:
+
+Table
+Operation
+Rule (in plain English)
+feedback
+INSERT
+Anyone — signed in or not — can insert a new feedback row. No conditions on the submitter.
+feedback
+SELECT
+Only a signed-in user (the admin) can read feedback rows. An unauthenticated visitor must not be able to retrieve any rows.
+feedback
+UPDATE
+Only a signed-in user can update feedback rows (for marking reviewed).
+feedback
+DELETE
+Only a signed-in user can delete feedback rows.
+
+Think before you write
+For INSERT: the submitter has no session. auth.uid() will be null. What condition allows this?
+For SELECT/UPDATE/DELETE: you want any signed-in user to have access. auth.uid() alone is not enough
+because there is no user_id column to compare it to. What other function tells you someone is signed in?
+
+How to verify your policies worked
+After writing all policies, run this in the SQL Editor: SELECT tablename, polname, polcmd FROM pg_policies WHERE tablename = 'feedback'; — You should see four rows, one per policy. A missing policy will cause your app to silently fail.
+
+3.4  Create the Admin Account
+You will create exactly one admin user directly in the Supabase dashboard — this is the account you use to access the dashboard during evaluation.
+
+Go to Authentication > Settings — turn OFF Email Confirmations — click Save.
+Go to Authentication > Users — click Invite User (or Add User).
+Enter an email you can remember for the demo (e.g. admin@test.com).
+Set a password you will remember — write it down now.
+
+Important
+There is no sign-up flow for the admin in this app. Ordinary visitors cannot register. Only this one account — created manually by you — can sign in. Your React app does not need a sign-up form, only a sign-in form.
+
+
+3.5  Enable Realtime
+Run the following in the SQL Editor:
+
+ALTER PUBLICATION supabase_realtime ADD TABLE feedback;
+
+
+4.  Building the React Frontend
+No code is provided from this point onward
+The rest of the lab is yours to implement. Use Labs 8 and 9 as your reference for how to scaffold a Vite/React project, connect to Supabase, handle auth state, query data, and set up realtime subscriptions. What follows is guidance on what to build — not how to code it.
+
+4.1  Project Setup
+Scaffold a new React project using Vite (or Next.js if you prefer). Install the Supabase JavaScript client. Create your .env.local file with your Project URL and anon key — refer to Lab 9 Section C.3 for the exact variable names Vite expects. Confirm .env.local is in your .gitignore before your first commit.
+
+4.2  Component Planning
+Before writing any code, decide on your component structure. A suggested breakdown is given below — you are free to organise it differently, but every functional requirement must be met.
+
+Suggested Component
+Responsibility
+App (root)
+Check session on mount. Show public view or admin dashboard depending on auth state.
+FeedbackForm
+Always visible to all visitors. No auth required. Collects message and category, submits to Supabase, shows confirmation.
+AdminLogin
+Shown only when admin login is requested. Collects email and password, calls signInWithPassword.
+AdminDashboard
+Shown only when admin is signed in. Fetches all feedback, manages filters, sets up realtime subscription.
+FeedbackItem
+Displays a single feedback row with mark-reviewed toggle and delete button.
+
+Hint — two views, one app
+Your App.jsx needs to handle three states:
+  1. Loading — checking the session (show a spinner or blank)
+  2. Signed in — show AdminDashboard
+  3. Not signed in — show FeedbackForm with a discreet admin login option
+Refer to App.jsx from Lab 9 for how to use getSession() and onAuthStateChange() together.
+
+4.3  Connecting to Supabase
+Create a single supabaseClient.js file that exports the client instance. Import this wherever you need to query data or call auth methods. Refer to Lab 9 Section C.3 for the exact createClient call.
+
+4.4  Data Operations to Implement
+The following table lists every database operation your app needs. You must write these calls yourself using the Supabase JS client. Refer to the Quick Reference at the end of Lab 9 for the exact method syntax.
+
+Operation
+Where it is used
+Sign in with email + password
+AdminLogin component — admin only, no sign-up
+Sign out
+AdminDashboard header — signs out the admin
+Insert feedback (no session required)
+FeedbackForm on submit — anonymous insert
+Fetch all feedback ordered by created_at descending
+AdminDashboard on mount and on realtime event
+Update is_reviewed field by id
+FeedbackItem — toggle reviewed/pending
+Delete a feedback row by id
+FeedbackItem — admin delete
+Set up Realtime subscription on the feedback table
+AdminDashboard useEffect — cleaned up on unmount
+
+4.5  Things You Must NOT Do
+Do not hardcode your Supabase URL or anon key anywhere in your source files — use environment variables only.
+Do not rely only on hiding the delete button to enforce access — RLS at the database level is mandatory (R5).
+Do not create a public sign-up flow — only the admin can sign in, and that account is created manually.
+Do not use localhost screenshots for evaluation — the live Vercel URL is what will be checked.
+Do not commit node_modules/ or .env.local to GitHub.
+
+
+5.  Deployment
+5.1  Push to GitHub
+Initialise a Git repository, make an initial commit, create a public repository on GitHub, and push your code. Your repository must be public for the instructor to verify the commit history.
+
+Before your first commit — checklist
+Run: cat .gitignore | grep env   — confirm .env.local is listed.
+Run: cat .gitignore | grep node  — confirm node_modules/ is listed.
+If either is missing, add it to .gitignore before committing.
+
+5.2  Deploy on Vercel
+Go to vercel.com, sign in with GitHub, click Add New Project, import your repository.
+Before clicking Deploy, open Environment Variables and add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY with the values from your Supabase Settings > API page.
+Click Deploy and wait for the build to complete (~45 seconds).
+Click Visit on the success screen to open your live URL.
+
+5.3  Configure Supabase Auth for Production
+Copy your live Vercel URL (e.g. https://bse6-feedback-box.vercel.app).
+In Supabase, go to Authentication > URL Configuration.
+Set Site URL to your Vercel URL. Add the same URL to Redirect URLs. Click Save.
+
+5.4  Verification Checklist
+Work through every item below on your live Vercel URL before calling the instructor.
+
+
+Verification item
+☐
+Feedback form is visible without signing in
+☐
+Submit feedback without logging in — success confirmation shown
+☐
+Open Supabase Table Editor > feedback — the submitted row appears
+☐
+Sign in as admin — dashboard appears showing all feedback
+☐
+Admin view is NOT visible when not signed in
+☐
+Open the live URL in a second browser tab (not signed in), submit feedback — it appears in the admin dashboard without refresh (realtime)
+☐
+Mark a feedback item as reviewed — status updates immediately
+☐
+Delete a feedback item — it disappears immediately
+☐
+Sign out — public form reappears, admin dashboard is gone
+☐
+GitHub repo is public and has at least 3 meaningful commits
+
+
+6.  Evaluation
+The instructor will open your live Vercel URL and evaluate it directly. Have the URL and your Supabase dashboard open before evaluation begins. No lab report is required — you demo and answer viva questions on the spot.
+
+
+6.1  Required Screenshots  (Open on screen before evaluation starts)
+#
+What to have ready
+1
+Supabase Table Editor — feedback table with at least 3 submitted rows visible
+2
+Supabase Authentication > Users — showing the admin account you created
+3
+SQL Editor — output of: SELECT tablename, polname, polcmd FROM pg_policies WHERE tablename = 'feedback'
+4
+Live Vercel URL — public feedback form visible without login
+5
+Live Vercel URL — admin dashboard showing all submitted feedback
+6
+Two browser tabs side by side — public submission tab + admin dashboard showing realtime arrival
+
+
+7.  Reference — Things to Look Up in Lab 9
+You are not starting from scratch. Everything you need has been covered. Use Lab 9 as your primary reference for the following:
+
+What you need
+Where to find it in Lab 9
+Scaffold a Vite React project and install Supabase JS
+Section C.1
+Create .env.local with VITE_ variables
+Section C.3
+Create the supabaseClient.js file
+Section C.3
+Check session on mount with getSession()
+Section C.6 — App.jsx
+Listen for auth changes with onAuthStateChange()
+Section C.6 — App.jsx
+Sign in / sign out calls (no sign-up needed here)
+Section C.4 — Auth.jsx
+Insert a row with .insert() — no session needed for anon inserts
+Quick Reference at end of Lab 9
+Fetch rows with .select() and .order()
+Quick Reference at end of Lab 9
+Update a row with .update().eq()
+Quick Reference at end of Lab 9
+Delete a row with .delete().eq()
+Quick Reference at end of Lab 9
+Set up a Realtime subscription and clean it up on unmount
+Section C.5 — TaskList.jsx useEffect
+CREATE POLICY syntax
+Section B.2
+Push to GitHub and deploy to Vercel with env vars
+Sections D.2 and D.3
+Configure Supabase Auth Site URL for production
+Section D.4
+
+Common Errors and Fixes
+Symptom
+Likely cause
+Fix
+Anonymous insert returns 403
+INSERT policy uses wrong condition
+WITH CHECK (true) — no auth check on insert
+Admin dashboard returns empty array
+SELECT policy wrong — anon role blocked but not auth
+Use auth.role() = 'authenticated' in USING clause
+Update returns 403
+UPDATE policy missing
+Add UPDATE policy with USING (auth.role() = 'authenticated')
+Realtime not firing on dashboard
+Publication not enabled
+Run: ALTER PUBLICATION supabase_realtime ADD TABLE feedback
+App blank on Vercel
+Missing VITE_ environment variables
+Add both vars in Vercel Project > Settings > Environment Variables > Redeploy
+Admin login fails on live URL
+Site URL not configured in Supabase
+Authentication > URL Configuration > add your Vercel URL
+Insert works locally, fails on Vercel
+Env vars not set in Vercel
+Add them in Vercel dashboard and trigger a redeploy
+
+Bahria University — Department of Software Engineering  |  Cloud Computing — Lab 10  |  Instructor: Engr. Salman Zafar  |  BSE-6 Section B

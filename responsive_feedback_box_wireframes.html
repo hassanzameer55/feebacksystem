@@ -1,0 +1,488 @@
+
+<style>
+* { box-sizing: border-box; }
+.wf-section { margin-bottom: 28px; }
+.wf-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.wf-label span { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 99px; font-size: 10px; padding: 1px 7px; letter-spacing: 0; text-transform: none; color: var(--color-text-secondary); }
+.device-row { display: flex; gap: 14px; align-items: flex-start; }
+.phone-frame { width: 160px; flex-shrink: 0; border: 1.5px solid var(--color-border-primary); border-radius: 18px; overflow: hidden; background: var(--color-background-primary); }
+.phone-notch { height: 8px; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: center; }
+.phone-notch-dot { width: 20px; height: 4px; background: var(--color-border-secondary); border-radius: 99px; }
+.phone-body { padding: 10px; }
+.desktop-frame { flex: 1; min-width: 0; border: 1.5px solid var(--color-border-primary); border-radius: 10px; overflow: hidden; background: var(--color-background-primary); }
+.desktop-titlebar { height: 18px; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+.dtb-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-border-secondary); }
+.desktop-body { padding: 12px; }
+.navbar { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.nav-logo { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+.nav-right { font-size: 10px; color: var(--color-text-secondary); }
+.navbar-desktop { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.nav-logo-d { font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px; }
+.nav-links { display: flex; align-items: center; gap: 12px; }
+.nav-link { font-size: 11px; color: var(--color-text-secondary); }
+.btn-sm { font-size: 10px; padding: 3px 9px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); color: var(--color-text-primary); font-weight: 500; display: inline-block; }
+.btn-primary-sm { background: var(--color-text-primary); color: var(--color-background-primary); border-color: transparent; }
+.btn-danger-sm { background: #FCEBEB; color: #A32D2D; border-color: #F7C1C1; }
+.btn-success-sm { background: #EAF3DE; color: #3B6D11; border-color: #C0DD97; }
+.pill { display: inline-block; font-size: 9px; padding: 2px 6px; border-radius: 99px; font-weight: 500; }
+.pill-pending { background: #FAEEDA; color: #854F0B; }
+.pill-reviewed { background: #EAF3DE; color: #3B6D11; }
+.pill-cat { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+.pill-active { background: #EEEDFE; border: 0.5px solid #AFA9EC; color: #3C3489; }
+.field-empty { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); }
+.fb-row { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 10px; margin-bottom: 6px; }
+.fb-msg { font-size: 10px; color: var(--color-text-primary); line-height: 1.4; margin-bottom: 5px; }
+.fb-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+.fb-actions { display: flex; gap: 4px; }
+.stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.stat-c { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 10px; }
+.stat-n { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+.stat-l { font-size: 9px; color: var(--color-text-secondary); }
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 8px 0; }
+.realtime-bar { background: #E1F5EE; border: 0.5px solid #9FE1CB; border-radius: var(--border-radius-md); padding: 5px 8px; font-size: 9px; color: #0F6E56; display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
+.filter-wrap { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+.annotation { font-size: 9px; color: var(--color-text-secondary); border-left: 2px solid var(--color-border-secondary); padding-left: 5px; margin-top: 3px; line-height: 1.4; }
+.section-head { font-size: 10px; font-weight: 500; color: var(--color-text-secondary); margin: 8px 0 5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.success-confirm { background: #EAF3DE; border: 0.5px solid #C0DD97; border-radius: var(--border-radius-md); padding: 6px 8px; display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.hamburger-icon { display: flex; flex-direction: column; gap: 3px; }
+.hamburger-icon span { display: block; width: 14px; height: 1.5px; background: var(--color-text-secondary); border-radius: 99px; }
+.delete-modal-overlay { background: rgba(0,0,0,0.35); border-radius: var(--border-radius-lg); padding: 20px 10px; display: flex; align-items: center; justify-content: center; min-height: 120px; margin-top: 8px; }
+.modal-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-lg); padding: 14px; width: 180px; }
+</style>
+
+<h2 class="sr-only">Responsive wireframes for the Anonymous Feedback Box app — showing mobile and desktop layouts for the public form, admin login, admin dashboard, and delete confirmation modal</h2>
+
+<div style="padding: 1rem 0;">
+
+  <!-- ── ROW 1: Public Form — mobile + desktop ── -->
+  <div class="wf-section">
+    <p class="wf-label">Screen 1 — public feedback form <span>R1 · anonymous · no login</span></p>
+    <div class="device-row">
+
+      <!-- Mobile -->
+      <div>
+        <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 5px; display:flex;align-items:center;gap:4px;"><i class="ti ti-device-mobile" aria-hidden="true" style="font-size:12px;"></i> Mobile</p>
+        <div class="phone-frame">
+          <div class="phone-notch"><div class="phone-notch-dot"></div></div>
+          <div class="navbar">
+            <span class="nav-logo"><i class="ti ti-message-dots" aria-hidden="true" style="font-size:12px;"></i> Feedback Box</span>
+            <div class="hamburger-icon"><span></span><span></span><span></span></div>
+          </div>
+          <div class="phone-body">
+            <p style="font-size:12px; font-weight:500; color:var(--color-text-primary); margin:0 0 2px;">Share your feedback</p>
+            <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 10px;">100% anonymous — no account needed.</p>
+
+            <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 4px;">Category</p>
+            <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px;">
+              <span class="pill pill-active">Bug</span>
+              <span class="pill pill-cat">Suggestion</span>
+              <span class="pill pill-cat">Praise</span>
+              <span class="pill pill-cat">Other</span>
+            </div>
+
+            <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 3px;">Your message</p>
+            <div class="field-empty" style="height:52px; margin-bottom:8px;"></div>
+            <div class="annotation">Message + category required (R1)</div>
+
+            <div style="margin-top:8px;">
+              <div class="btn-sm btn-primary-sm" style="display:block; text-align:center; padding:6px; font-size:11px;">Submit feedback</div>
+            </div>
+
+            <div class="success-confirm" style="margin-top:8px;">
+              <i class="ti ti-circle-check" aria-hidden="true" style="font-size:13px; color:#3B6D11;"></i>
+              <span style="font-size:10px; color:#3B6D11; font-weight:500;">Submitted! Thank you.</span>
+            </div>
+            <div class="annotation">Visual confirmation (R1)</div>
+
+            <div class="divider" style="margin-top:12px;"></div>
+            <p style="font-size:9px; color:var(--color-text-secondary); text-align:right; margin:0;">Admin? <span style="color:var(--color-text-primary); text-decoration:underline;">Sign in →</span></p>
+            <div class="annotation">Discreet admin link (R2)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop -->
+      <div style="flex:1; min-width:0;">
+        <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 5px; display:flex;align-items:center;gap:4px;"><i class="ti ti-device-laptop" aria-hidden="true" style="font-size:12px;"></i> Desktop</p>
+        <div class="desktop-frame">
+          <div class="desktop-titlebar"><div class="dtb-dot"></div><div class="dtb-dot"></div><div class="dtb-dot"></div></div>
+          <div class="navbar-desktop">
+            <div class="nav-logo-d"><i class="ti ti-message-dots" aria-hidden="true" style="font-size:14px;"></i> Feedback Box</div>
+            <div class="nav-links">
+              <span class="nav-link">Home</span>
+              <span class="btn-sm">Admin sign in</span>
+            </div>
+          </div>
+          <div class="desktop-body">
+            <div style="max-width:280px; margin:0 auto;">
+              <p style="font-size:14px; font-weight:500; color:var(--color-text-primary); margin:0 0 2px; text-align:center;">Share your feedback</p>
+              <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 14px; text-align:center;">100% anonymous — no account needed.</p>
+
+              <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 5px;">Category</p>
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:10px;">
+                <div style="text-align:center; padding:5px 4px; border:0.5px solid #AFA9EC; border-radius:var(--border-radius-md); background:#EEEDFE;">
+                  <i class="ti ti-bug" aria-hidden="true" style="font-size:13px; color:#534AB7; display:block; margin:0 auto 2px;"></i>
+                  <span style="font-size:9px; color:#3C3489; font-weight:500;">Bug</span>
+                </div>
+                <div style="text-align:center; padding:5px 4px; border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-md); background:var(--color-background-secondary);">
+                  <i class="ti ti-bulb" aria-hidden="true" style="font-size:13px; color:var(--color-text-secondary); display:block; margin:0 auto 2px;"></i>
+                  <span style="font-size:9px; color:var(--color-text-secondary);">Idea</span>
+                </div>
+                <div style="text-align:center; padding:5px 4px; border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-md); background:var(--color-background-secondary);">
+                  <i class="ti ti-heart" aria-hidden="true" style="font-size:13px; color:var(--color-text-secondary); display:block; margin:0 auto 2px;"></i>
+                  <span style="font-size:9px; color:var(--color-text-secondary);">Praise</span>
+                </div>
+                <div style="text-align:center; padding:5px 4px; border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-md); background:var(--color-background-secondary);">
+                  <i class="ti ti-dots" aria-hidden="true" style="font-size:13px; color:var(--color-text-secondary); display:block; margin:0 auto 2px;"></i>
+                  <span style="font-size:9px; color:var(--color-text-secondary);">Other</span>
+                </div>
+              </div>
+
+              <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 4px;">Your message</p>
+              <div class="field-empty" style="height:60px; margin-bottom:10px;"></div>
+              <div class="btn-sm btn-primary-sm" style="display:block; text-align:center; padding:7px; font-size:12px;">Submit feedback</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ROW 2: Admin Login — mobile + desktop ── -->
+  <div class="wf-section">
+    <p class="wf-label">Screen 2 — admin login <span>R2 · no sign-up · 1 account only</span></p>
+    <div class="device-row">
+
+      <div>
+        <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 5px; display:flex;align-items:center;gap:4px;"><i class="ti ti-device-mobile" aria-hidden="true" style="font-size:12px;"></i> Mobile</p>
+        <div class="phone-frame">
+          <div class="phone-notch"><div class="phone-notch-dot"></div></div>
+          <div class="navbar">
+            <span class="nav-logo"><i class="ti ti-lock" aria-hidden="true" style="font-size:12px;"></i> Admin access</span>
+          </div>
+          <div class="phone-body">
+            <p style="font-size:12px; font-weight:500; color:var(--color-text-primary); margin:0 0 2px;">Sign in</p>
+            <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 10px;">Admin account created in Supabase dashboard.</p>
+
+            <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 3px;">Email</p>
+            <div class="field-empty" style="height:28px; margin-bottom:7px; display:flex; align-items:center; padding:0 8px;">
+              <span style="font-size:10px; color:var(--color-text-secondary);">admin@test.com</span>
+            </div>
+
+            <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 3px;">Password</p>
+            <div class="field-empty" style="height:28px; margin-bottom:7px; display:flex; align-items:center; padding:0 8px; gap:4px;">
+              <span style="font-size:13px; letter-spacing:3px; color:var(--color-text-secondary);">••••••</span>
+              <i class="ti ti-eye" aria-hidden="true" style="font-size:12px; color:var(--color-text-secondary); margin-left:auto;"></i>
+            </div>
+            <div class="annotation">signInWithPassword() — no sign-up</div>
+
+            <div class="btn-sm btn-primary-sm" style="display:block; text-align:center; padding:6px; font-size:11px; margin-top:8px;">Sign in</div>
+
+            <div style="background:#FCEBEB; border:0.5px solid #F7C1C1; border-radius:var(--border-radius-md); padding:5px 7px; margin-top:6px; display:flex; gap:5px; align-items:center;">
+              <i class="ti ti-alert-circle" aria-hidden="true" style="font-size:12px; color:#A32D2D;"></i>
+              <span style="font-size:9px; color:#A32D2D;">Invalid credentials.</span>
+            </div>
+
+            <div class="divider" style="margin-top:10px;"></div>
+            <p style="font-size:9px; color:var(--color-text-secondary); margin:0; text-align:center;">← Back to feedback form</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1; min-width:0;">
+        <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 5px; display:flex;align-items:center;gap:4px;"><i class="ti ti-device-laptop" aria-hidden="true" style="font-size:12px;"></i> Desktop — centered modal layout</p>
+        <div class="desktop-frame">
+          <div class="desktop-titlebar"><div class="dtb-dot"></div><div class="dtb-dot"></div><div class="dtb-dot"></div></div>
+          <div style="background:var(--color-background-tertiary); padding:20px 12px; display:flex; justify-content:center;">
+            <div style="background:var(--color-background-primary); border:0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-lg); padding:18px 16px; width:220px;">
+              <div style="text-align:center; margin-bottom:14px;">
+                <div style="width:32px; height:32px; border-radius:50%; background:#EEEDFE; display:flex; align-items:center; justify-content:center; margin:0 auto 8px;">
+                  <i class="ti ti-lock" aria-hidden="true" style="font-size:16px; color:#534AB7;"></i>
+                </div>
+                <p style="font-size:13px; font-weight:500; color:var(--color-text-primary); margin:0 0 2px;">Admin sign in</p>
+                <p style="font-size:10px; color:var(--color-text-secondary); margin:0;">One account. No public sign-up.</p>
+              </div>
+
+              <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 3px;">Email</p>
+              <div class="field-empty" style="height:28px; margin-bottom:8px; display:flex; align-items:center; padding:0 8px;">
+                <span style="font-size:10px; color:var(--color-text-secondary);">admin@test.com</span>
+              </div>
+
+              <p style="font-size:9px; color:var(--color-text-secondary); margin:0 0 3px;">Password</p>
+              <div class="field-empty" style="height:28px; margin-bottom:10px; display:flex; align-items:center; padding:0 8px; gap:4px;">
+                <span style="font-size:13px; letter-spacing:3px; color:var(--color-text-secondary);">••••••</span>
+                <i class="ti ti-eye" aria-hidden="true" style="font-size:12px; color:var(--color-text-secondary); margin-left:auto;"></i>
+              </div>
+
+              <div class="btn-sm btn-primary-sm" style="display:block; text-align:center; padding:7px; font-size:11px; width:100%;">Sign in</div>
+
+              <p style="font-size:9px; color:var(--color-text-secondary); margin:12px 0 0; text-align:center;">← Back to feedback form</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ROW 3: Admin Dashboard — mobile stacked + desktop ── -->
+  <div class="wf-section">
+    <p class="wf-label">Screen 3 — admin dashboard <span>R3 · R4 · R5 · R6 · realtime</span></p>
+    <div class="device-row">
+
+      <div>
+        <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 5px; display:flex;align-items:center;gap:4px;"><i class="ti ti-device-mobile" aria-hidden="true" style="font-size:12px;"></i> Mobile — stacked layout</p>
+        <div class="phone-frame">
+          <div class="phone-notch"><div class="phone-notch-dot"></div></div>
+          <div class="navbar">
+            <span class="nav-logo"><i class="ti ti-layout-dashboard" aria-hidden="true" style="font-size:12px;"></i> Dashboard</span>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <span style="width:6px; height:6px; border-radius:50%; background:#639922; display:inline-block;"></span>
+              <span class="btn-sm" style="font-size:9px; padding:2px 6px;">Sign out</span>
+            </div>
+          </div>
+          <div class="phone-body">
+            <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-bottom:8px;">
+              <div class="stat-c" style="grid-column:span 2;">
+                <div class="stat-n">12</div>
+                <div class="stat-l">Total submissions</div>
+              </div>
+              <div class="stat-c"><div class="stat-n" style="color:#854F0B;">5</div><div class="stat-l">Pending</div></div>
+              <div class="stat-c"><div class="stat-n" style="color:#3B6D11;">7</div><div class="stat-l">Reviewed</div></div>
+            </div>
+
+            <div class="realtime-bar">
+              <i class="ti ti-broadcast" aria-hidden="true" style="font-size:11px;"></i>
+              Live — Supabase Realtime active
+            </div>
+
+            <div style="overflow-x:auto; white-space:nowrap; margin-bottom:7px; padding-bottom:2px;">
+              <span class="pill pill-active" style="margin-right:3px;">All</span>
+              <span class="pill pill-cat" style="margin-right:3px;">Pending</span>
+              <span class="pill pill-cat" style="margin-right:3px;">Reviewed</span>
+              <span class="pill pill-cat" style="margin-right:3px;">Bug</span>
+              <span class="pill pill-cat" style="margin-right:3px;">Idea</span>
+              <span class="pill pill-cat">Praise</span>
+            </div>
+            <div class="annotation" style="margin-bottom:6px;">Filters scroll horizontally on mobile (R3)</div>
+
+            <p class="section-head">Submissions (12)</p>
+
+            <div class="fb-row">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                <p class="fb-msg" style="margin:0 0 4px;">Loading freezes for 3s on mobile devices.</p>
+                <div style="display:flex; flex-direction:column; gap:3px; align-items:flex-end; flex-shrink:0;">
+                  <span class="pill pill-pending">Pending</span>
+                  <span class="pill pill-cat">Bug</span>
+                </div>
+              </div>
+              <span style="font-size:9px; color:var(--color-text-secondary);">2 mins ago</span>
+              <div style="display:flex; gap:4px; margin-top:5px;">
+                <div class="btn-sm btn-success-sm" style="font-size:9px;"><i class="ti ti-check" aria-hidden="true"></i> Reviewed</div>
+                <div class="btn-sm btn-danger-sm" style="font-size:9px;"><i class="ti ti-trash" aria-hidden="true"></i> Delete</div>
+              </div>
+            </div>
+
+            <div class="fb-row" style="opacity:0.7;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                <p class="fb-msg" style="margin:0 0 4px;">Love the new design — very professional!</p>
+                <div style="display:flex; flex-direction:column; gap:3px; align-items:flex-end; flex-shrink:0;">
+                  <span class="pill pill-reviewed">Reviewed</span>
+                  <span class="pill pill-cat">Praise</span>
+                </div>
+              </div>
+              <span style="font-size:9px; color:var(--color-text-secondary);">18 mins ago</span>
+              <div style="display:flex; gap:4px; margin-top:5px;">
+                <div class="btn-sm" style="font-size:9px;"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Unmark</div>
+                <div class="btn-sm btn-danger-sm" style="font-size:9px;"><i class="ti ti-trash" aria-hidden="true"></i> Delete</div>
+              </div>
+            </div>
+
+            <p style="font-size:9px; color:var(--color-text-secondary); text-align:center; margin-top:4px; border-top:0.5px dashed var(--color-border-tertiary); padding-top:5px;">↓ 10 more items</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Dashboard -->
+      <div style="flex:1; min-width:0;">
+        <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 5px; display:flex;align-items:center;gap:4px;"><i class="ti ti-device-laptop" aria-hidden="true" style="font-size:12px;"></i> Desktop — sidebar + main layout</p>
+        <div class="desktop-frame">
+          <div class="desktop-titlebar"><div class="dtb-dot"></div><div class="dtb-dot"></div><div class="dtb-dot"></div></div>
+          <div class="navbar-desktop">
+            <div class="nav-logo-d"><i class="ti ti-layout-dashboard" aria-hidden="true" style="font-size:14px;"></i> Admin dashboard</div>
+            <div class="nav-links">
+              <span style="display:flex; align-items:center; gap:4px; font-size:10px; color:var(--color-text-secondary);"><span style="width:6px; height:6px; border-radius:50%; background:#639922; display:inline-block;"></span> Live</span>
+              <span class="nav-link">admin@test.com</span>
+              <span class="btn-sm">Sign out</span>
+            </div>
+          </div>
+          <div style="display:flex; min-height:280px;">
+            <!-- Sidebar -->
+            <div style="width:90px; flex-shrink:0; border-right:0.5px solid var(--color-border-tertiary); padding:10px 8px; background:var(--color-background-secondary);">
+              <p style="font-size:9px; font-weight:500; color:var(--color-text-secondary); text-transform:uppercase; letter-spacing:0.07em; margin:0 0 8px;">Filters</p>
+              <p style="font-size:9px; font-weight:500; color:var(--color-text-secondary); margin:0 0 4px;">Status</p>
+              <div style="display:flex; flex-direction:column; gap:3px; margin-bottom:10px;">
+                <span class="pill pill-active" style="text-align:left;">All</span>
+                <span class="pill pill-cat" style="text-align:left;">Pending</span>
+                <span class="pill pill-cat" style="text-align:left;">Reviewed</span>
+              </div>
+              <p style="font-size:9px; font-weight:500; color:var(--color-text-secondary); margin:0 0 4px;">Category</p>
+              <div style="display:flex; flex-direction:column; gap:3px;">
+                <span class="pill pill-active" style="text-align:left;">All</span>
+                <span class="pill pill-cat" style="text-align:left;">Bug</span>
+                <span class="pill pill-cat" style="text-align:left;">Idea</span>
+                <span class="pill pill-cat" style="text-align:left;">Praise</span>
+                <span class="pill pill-cat" style="text-align:left;">Other</span>
+              </div>
+            </div>
+            <!-- Main content -->
+            <div style="flex:1; min-width:0; padding:10px 12px;">
+              <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:8px;">
+                <div class="stat-c"><div class="stat-n">12</div><div class="stat-l">Total</div></div>
+                <div class="stat-c"><div class="stat-n" style="color:#854F0B;">5</div><div class="stat-l">Pending</div></div>
+                <div class="stat-c"><div class="stat-n" style="color:#3B6D11;">7</div><div class="stat-l">Reviewed</div></div>
+              </div>
+
+              <div class="realtime-bar">
+                <i class="ti ti-broadcast" aria-hidden="true" style="font-size:11px;"></i>
+                New submissions appear live — Supabase Realtime (R6)
+              </div>
+
+              <p class="section-head">Submissions — newest first</p>
+
+              <div class="fb-row">
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                  <p class="fb-msg" style="margin:0;">Loading screen freezes for ~3s on mobile devices before content shows.</p>
+                  <div style="flex-shrink:0; display:flex; flex-direction:column; gap:3px; align-items:flex-end;">
+                    <span class="pill pill-pending">Pending</span>
+                    <span class="pill pill-cat">Bug</span>
+                    <span style="font-size:9px; color:var(--color-text-secondary);">2 min ago</span>
+                  </div>
+                </div>
+                <div class="fb-actions" style="margin-top:6px;">
+                  <div class="btn-sm btn-success-sm"><i class="ti ti-check" aria-hidden="true"></i> Mark reviewed</div>
+                  <div class="btn-sm btn-danger-sm"><i class="ti ti-trash" aria-hidden="true"></i> Delete</div>
+                </div>
+                <div class="annotation">R4 — toggle · R5 — delete enforced at DB via RLS</div>
+              </div>
+
+              <div class="fb-row" style="opacity:0.72;">
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                  <p class="fb-msg" style="margin:0;">Love the new design! Very calming color scheme — feels professional.</p>
+                  <div style="flex-shrink:0; display:flex; flex-direction:column; gap:3px; align-items:flex-end;">
+                    <span class="pill pill-reviewed">Reviewed</span>
+                    <span class="pill pill-cat">Praise</span>
+                    <span style="font-size:9px; color:var(--color-text-secondary);">18 min ago</span>
+                  </div>
+                </div>
+                <div class="fb-actions" style="margin-top:6px;">
+                  <div class="btn-sm"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Unmark</div>
+                  <div class="btn-sm btn-danger-sm"><i class="ti ti-trash" aria-hidden="true"></i> Delete</div>
+                </div>
+              </div>
+
+              <div class="fb-row">
+                <div style="display:flex; justify-content:space-between; gap:8px;">
+                  <p class="fb-msg" style="margin:0;">Please add dark mode — hard to use at night.</p>
+                  <div style="flex-shrink:0; display:flex; flex-direction:column; gap:3px; align-items:flex-end;">
+                    <span class="pill pill-pending">Pending</span>
+                    <span class="pill pill-cat">Idea</span>
+                    <span style="font-size:9px; color:var(--color-text-secondary);">1 hr ago</span>
+                  </div>
+                </div>
+                <div class="fb-actions" style="margin-top:6px;">
+                  <div class="btn-sm btn-success-sm"><i class="ti ti-check" aria-hidden="true"></i> Mark reviewed</div>
+                  <div class="btn-sm btn-danger-sm"><i class="ti ti-trash" aria-hidden="true"></i> Delete</div>
+                </div>
+              </div>
+
+              <p style="font-size:9px; color:var(--color-text-secondary); text-align:center; border-top:0.5px dashed var(--color-border-tertiary); margin-top:6px; padding-top:6px;">↓ 9 more items</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── ROW 4: Delete confirm modal ── -->
+  <div class="wf-section">
+    <p class="wf-label">Screen 4 — delete confirmation modal <span>R5 · permanent action</span></p>
+    <div class="device-row">
+
+      <div>
+        <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 5px; display:flex;align-items:center;gap:4px;"><i class="ti ti-device-mobile" aria-hidden="true" style="font-size:12px;"></i> Mobile</p>
+        <div class="phone-frame">
+          <div class="phone-notch"><div class="phone-notch-dot"></div></div>
+          <div class="phone-body">
+            <div class="delete-modal-overlay" style="min-height:160px;">
+              <div style="background:var(--color-background-primary); border:0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-lg); padding:14px; width:140px;">
+                <div style="text-align:center; margin-bottom:10px;">
+                  <div style="width:28px; height:28px; border-radius:50%; background:#FCEBEB; display:flex; align-items:center; justify-content:center; margin:0 auto 6px;">
+                    <i class="ti ti-trash" aria-hidden="true" style="font-size:14px; color:#A32D2D;"></i>
+                  </div>
+                  <p style="font-size:11px; font-weight:500; color:var(--color-text-primary); margin:0 0 2px;">Delete feedback?</p>
+                  <p style="font-size:9px; color:var(--color-text-secondary); margin:0;">This cannot be undone.</p>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                  <div class="btn-sm btn-danger-sm" style="display:block; text-align:center; padding:6px; font-size:10px;">Yes, delete</div>
+                  <div class="btn-sm" style="display:block; text-align:center; padding:6px; font-size:10px;">Cancel</div>
+                </div>
+              </div>
+            </div>
+            <div class="annotation" style="margin-top:6px;">Confirm before permanent delete · RLS blocks anon from deleting (R5)</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1; min-width:0;">
+        <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 5px; display:flex;align-items:center;gap:4px;"><i class="ti ti-device-laptop" aria-hidden="true" style="font-size:12px;"></i> Desktop — centered overlay</p>
+        <div class="desktop-frame">
+          <div class="desktop-titlebar"><div class="dtb-dot"></div><div class="dtb-dot"></div><div class="dtb-dot"></div></div>
+          <div class="delete-modal-overlay" style="min-height:200px; border-radius:0;">
+            <div style="background:var(--color-background-primary); border:0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-lg); padding:20px; width:220px; text-align:center;">
+              <div style="width:36px; height:36px; border-radius:50%; background:#FCEBEB; display:flex; align-items:center; justify-content:center; margin:0 auto 10px;">
+                <i class="ti ti-trash" aria-hidden="true" style="font-size:18px; color:#A32D2D;"></i>
+              </div>
+              <p style="font-size:13px; font-weight:500; color:var(--color-text-primary); margin:0 0 4px;">Delete this feedback?</p>
+              <p style="font-size:10px; color:var(--color-text-secondary); margin:0 0 14px; line-height:1.5;">This is permanent and cannot be undone. The row will be removed from the database.</p>
+              <div style="display:flex; gap:8px;">
+                <div class="btn-sm" style="flex:1; text-align:center; padding:7px;">Cancel</div>
+                <div class="btn-sm btn-danger-sm" style="flex:1; text-align:center; padding:7px;">Yes, delete</div>
+              </div>
+              <div class="annotation" style="margin-top:8px;">delete().eq('id', id) — RLS enforces auth.role() = 'authenticated'</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Responsive breakpoint summary ── -->
+  <div style="border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:12px 14px; background:var(--color-background-secondary);">
+    <p style="font-size:11px; font-weight:500; color:var(--color-text-primary); margin:0 0 10px;">Responsive breakpoint map</p>
+    <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;">
+      <div>
+        <p style="font-size:10px; font-weight:500; color:var(--color-text-secondary); margin:0 0 5px;"><i class="ti ti-device-mobile" aria-hidden="true" style="font-size:11px;"></i> Mobile (&lt;768px)</p>
+        <div style="display:flex; flex-direction:column; gap:3px;">
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Hamburger menu in navbar</span>
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Category chips scroll horizontally</span>
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Filters above the list (no sidebar)</span>
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Stats: 2-col grid (total spans full)</span>
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Action buttons below each card</span>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:10px; font-weight:500; color:var(--color-text-secondary); margin:0 0 5px;"><i class="ti ti-device-laptop" aria-hidden="true" style="font-size:11px;"></i> Desktop (≥768px)</p>
+        <div style="display:flex; flex-direction:column; gap:3px;">
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Full navbar with inline links</span>
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Icon grid for categories (4-col)</span>
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Persistent sidebar with filters</span>
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Stats: 3-col grid</span>
+          <span style="font-size:9px; color:var(--color-text-secondary);">• Login as centered card modal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
